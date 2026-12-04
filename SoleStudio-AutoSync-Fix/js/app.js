@@ -30,7 +30,7 @@ let remoteReady = false;
 async function remoteLoadProducts() {
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/products?select=id,payload&order=id.asc`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+      headers: { apikey: SUPABASE_KEY },
       cache: 'no-store'
     });
     if (!r.ok) throw new Error(await r.text());
@@ -64,7 +64,7 @@ async function remoteSaveProducts() {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/products?on_conflict=id`, {
       method: 'POST',
       headers: {
-        apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`,
+        apikey: SUPABASE_KEY,
         'Content-Type': 'application/json',
         Prefer: 'resolution=merge-duplicates,return=minimal'
       },
@@ -442,7 +442,7 @@ async function checkTransferForOrder(code) {
   if (!order || order.paymentStatus === 'paid') return false;
   try {
     const url = `${SUPABASE_URL}/rest/v1/sepay_transactions?select=id,amount,content,reference_code&or=(reference_code.eq.${encodeURIComponent(code)},content.ilike.*${encodeURIComponent(code)}*)&limit=5`;
-    const res = await fetch(url, {headers:{apikey:SUPABASE_KEY, Authorization:`Bearer ${SUPABASE_KEY}`}});
+    const res = await fetch(url, {headers:{apikey:SUPABASE_KEY}});
     if (!res.ok) return false;
     const rows = await res.json();
     const match = rows.find(r => (String(r.reference_code||'').trim() === code || String(r.content||'').toUpperCase().includes(code.toUpperCase())) && Number(r.amount) >= Number(order.total));
